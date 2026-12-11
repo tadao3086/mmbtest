@@ -1,0 +1,44 @@
+// 古い版（0.6.0：データ形式 v3・DB版2）で作ったデータが、新しい版で消えずに読めて、採用済みの案が正式版になるかを確かめる
+// 使い方：node tests/e2e-data-upgrade.mjs <古い版のdistフォルダ>（新しい版は dist）
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+const [oldDist] = process.argv.slice(2);
+const PORT = 4330;
+const B = `http://localhost:${PORT}`;
+let fail = 0;
+const ok = (c, m) => (console.log(c ? '  ✓' : '  ✗', m), c || fail++);
+const ctx = await chromium.launchPersistentContext('/tmp/e2e-data-profile', { executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
+const p = ctx.pages()[0] ?? (await ctx.newPage());
+let srv = await preview({ build: { outDir: oldDist }, preview: { port: PORT, strictPort: true }, logLevel: 'silent' });
+await p.goto(B + '/works');
+await p.getByLabel('作品名').fill('移行確認作品');
+await p.getByRole('button', { name: '登録' }).click();
+await p.getByText('✓ 保存済み').waitFor();
+await p.getByLabel('テーマ').fill('移行テーマ');
+await p.waitForTimeout(1200);
+await p.getByRole('button', { name: '＋ 話を追加' }).click();
+await p.getByLabel('ページ数').fill('3');
+await p.getByRole('button', { name: '追加', exact: true }).click();
+await p.getByText('第1話', { exact: true }).click();
+await p.getByRole('button', { name: '1ページのテキストネーム' }).click();
+await p.getByRole('button', { name: '＋ AIの案を追加' }).click();
+await p.getByRole('radio', { name: 'Claude', exact: true }).click();
+await p.locator('.modal textarea').first().fill('古い版で採用したテキストネーム');
+await p.getByRole('button', { name: '追加する' }).click();
+await p.getByRole('button', { name: '✓ 採用する' }).click();
+await p.locator('section.prop-adopted').waitFor();
+const url = p.url();
+await new Promise((r) => srv.httpServer.close(r));
+
+srv = await preview({ preview: { port: PORT, strictPort: true }, logLevel: 'silent' });
+await p.goto(url);
+await p.locator('section.official').waitFor({ timeout: 15000 });
+ok((await p.locator('section.official').getByText('古い版で採用したテキストネーム').count()) === 1, '古い版で採用した案が、新しい版で正式版（第1版）になる');
+ok((await p.locator('section.prop-adopted').count()) === 1, '案の採用状態もそのまま');
+await p.goto(B + '/works');
+await p.getByText('移行確認作品').click();
+ok((await p.getByLabel('テーマ').inputValue()) === '移行テーマ', '作品の設計もそのまま');
+await new Promise((r) => srv.httpServer.close(r));
+await ctx.close();
+console.log(fail ? `失敗 ${fail}` : 'すべて成功');
+process.exit(fail ? 1 : 0);

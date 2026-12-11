@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FBFAF6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="M.M.BASE" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png" />
+    <title>MANGA MASTER BASE</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // 画面の部品が読み込めず真っ白のままになったとき、理由と「開き直す」を出す（作品データには触れない）
+      (function () {
+        var errs = [];
+        window.addEventListener('error', function (e) { errs.push((e.message || 'error') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
+        window.addEventListener('unhandledrejection', function (e) { errs.push('promise: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason))); });
+        setTimeout(function () {
+          var r = document.getElementById('root');
+          if (!r || r.childElementCount) return;
+          var d = document.createElement('div');
+          d.className = 'crash';
+          d.innerHTML = '<h1>画面を表示できませんでした</h1><p>この端末に保存した作品・案は消えていません。「開き直す」を押してください。直らないときは、下の文を Claude に送ってください。</p><pre></pre><button class="btn primary wide" type="button">開き直す</button>';
+          d.querySelector('pre').textContent = (errs.join('\n') || '理由は分かりませんでした（読み込みが止まっています）') + '\n' + navigator.userAgent;
+          d.querySelector('button').onclick = function () { location.reload(); };
+          r.appendChild(d);
+        }, 8000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

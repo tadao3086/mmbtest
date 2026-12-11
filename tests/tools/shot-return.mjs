@@ -1,0 +1,55 @@
+// 画面の確認用（撮影のみ）：MANGA BLOCKING から届いた画像ネームを取り込む。サーバーの答えは架空のもの
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import { readFileSync } from 'node:fs';
+const OUT = process.argv[2];
+const posted = JSON.parse(readFileSync(`${OUT}/posted.json`, 'utf8'));
+const server = await preview({ preview: { port: 4334, strictPort: true }, logLevel: 'silent' });
+const BASE = 'http://localhost:4334';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+let items = [];
+await page.route('**/api/link/**', async (route) => {
+  const req = route.request();
+  const p = new URL(req.url()).pathname;
+  if (p === '/api/link/status') return route.fulfill({ json: { ok: true, ready: true, keepDays: 7, codes: [{ id: 'l', name: 'MANGA BLOCKING', createdAt: '', revokedAt: null, lastUsedAt: null, uses: 0 }], waiting: [], arrived: items.map(({ body, ...x }) => x) } });
+  const m = p.match(/^\/api\/link\/items\/(.+)$/);
+  if (m && req.method() === 'GET') return route.fulfill({ json: { ok: true, item: items.find((x) => x.id === m[1]) } });
+  if (m && req.method() === 'DELETE') { items = items.filter((x) => x.id !== m[1]); return route.fulfill({ json: { ok: true } }); }
+  return route.fulfill({ json: { ok: true } });
+});
+const shot = (n) => page.screenshot({ path: `${OUT}/${n}.png` });
+await page.goto(BASE + '/');
+await page.getByRole('button', { name: '作品', exact: true }).click();
+await page.getByLabel('作品名').fill('このアプリを使えば今日からマンガ家');
+await page.getByRole('button', { name: '登録' }).click();
+await page.getByText('✓ 保存済み').waitFor();
+await page.getByRole('button', { name: '＋ 第1話を追加' }).click();
+await page.getByLabel('ページ数（数字で入力）').fill('4');
+await page.getByRole('button', { name: '追加', exact: true }).click();
+await page.getByRole('button', { name: '1ページのテキストネーム' }).waitFor();
+const epId = new URL(page.url()).pathname.split('/').pop();
+const now = new Date().toISOString();
+items = posted.map((x, i) => ({ id: `box_${i}`, title: x.title, meta: { ...x.meta, episodeId: epId }, size: x.body.length, createdAt: now, body: x.body }));
+// 送り先が分からないもの（MANGA BLOCKING で作った作品）も1つ
+items.push(...posted.slice(0, 1).map((x) => ({ id: 'box_x', title: '練習の作品 1p', meta: { kind: 'name-return', page: 1, pageCount: 1, batch: 'snd_other', projectName: '練習の作品' }, size: 1, createdAt: now, body: x.body })));
+await page.goto(BASE + '/'); await page.waitForTimeout(800);
+await shot('q1-home');
+await page.goto(`${BASE}/episodes/${epId}`); await page.getByText('MANGA BLOCKINGから画像ネームが届きました').waitFor(); await page.waitForTimeout(300);
+await shot('q2-episode');
+await page.getByRole('button', { name: '見て取り込む' }).click();
+await page.getByRole('button', { name: /ページ分を取り込む/ }).waitFor(); await page.waitForTimeout(800);
+await shot('q3-modal');
+await page.getByRole('button', { name: /ページ分を取り込む/ }).click();
+await page.getByText(/取り込みました/).waitFor(); await page.waitForTimeout(500);
+await shot('q4-done');
+console.log('left', items.map((x) => x.id));
+await page.goto(`${BASE}/blocking`); await page.getByText('MANGA BLOCKINGから届いた画像ネーム（1）').waitFor();
+await page.getByText('MANGA BLOCKINGから届いた画像ネーム（1）').evaluate((e) => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);
+await shot('q5-blocking-pick');
+console.log('overflow ok', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+await page.goto(`${BASE}/episodes/${epId}/p/1/imagename`); await page.waitForTimeout(1200);
+await shot('q6-imagename');
+await b.close(); server.httpServer.close();

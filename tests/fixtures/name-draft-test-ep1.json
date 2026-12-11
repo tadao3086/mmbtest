@@ -1,0 +1,42 @@
+{
+  "format": "mmb-name-draft",
+  "version": 1,
+  "aspect": "9:16",
+  "characters": [
+    { "id": "A", "name": "ハル", "look": "小学5年生の女の子" },
+    { "id": "B", "name": "クラスメイト", "look": "明るい女の子" }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "rows": [
+        { "height": 1.25, "panels": [
+          { "note": "放課後の教室の全景。西日", "figures": [
+            { "who": "A", "x": 0.42, "y": 0.62, "pose": "desk-work", "view": "side", "facing": "left", "size": 0.55 },
+            { "who": null, "x": 0.12, "y": 0.55, "pose": "stand", "view": "front3q", "size": 0.5 },
+            { "who": null, "x": 0.72, "y": 0.55, "pose": "sit-chair", "view": "side", "facing": "left", "size": 0.45 }
+          ], "bubbles": [ { "who": "narration", "x": 0.83, "y": 0.18 } ] }
+        ] },
+        { "height": 1, "panels": [
+          { "note": "夢中で描くハル", "figures": [ { "who": "A", "x": 0.42, "y": 0.6, "pose": "desk-work", "view": "front3q", "facing": "left", "shot": "upper" } ],
+            "bubbles": [ { "who": "A", "shape": "cloud", "x": 0.78, "y": 0.25, "size": "s" } ] },
+          { "note": "スケッチブックのアップ", "parts": [ { "who": "A", "kind": "hand-grab", "x": 0.62, "y": 0.62 } ] }
+        ] },
+        { "height": 0.95, "panels": [
+          { "note": "後ろからクラスメイトが近づく", "camera": "back", "figures": [
+            { "who": "A", "x": 0.3, "y": 0.6, "pose": "desk-work", "view": "back3q", "size": 0.75 },
+            { "who": "B", "x": 0.62, "y": 0.55, "pose": "walk", "view": "side", "facing": "left", "size": 0.75 }
+          ], "bubbles": [ { "who": "B", "x": 0.86, "y": 0.3 } ] }
+        ] },
+        { "height": 1.05, "panels": [
+          { "note": "あわてて胸に抱えて隠す", "figures": [ { "who": "A", "x": 0.45, "y": 0.6, "pose": "arms-crossed", "view": "front", "shot": "upper" } ],
+            "bubbles": [ { "who": "A", "shape": "jagged", "x": 0.82, "y": 0.32, "size": "l" } ] }
+        ] }
+      ]
+    },
+    {
+      "page": 2,
+      "rows": [ { "panels": [ { "figures": [ { "who": "A", "x": 0.5, "y": 0.6, "pose": "stand" } ] } ] } ]
+    }
+  ]
+}

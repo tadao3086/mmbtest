@@ -1,0 +1,39 @@
+{
+  "name": "mmbtest",
+  "private": true,
+  "version": "0.10.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "tsx tests/run.ts && tsx tests/worker.ts && NODE_NO_WARNINGS=1 tsx tests/ai.ts && NODE_NO_WARNINGS=1 tsx tests/link.ts && NODE_NO_WARNINGS=1 tsx tests/device.ts",
+    "test:browser": "node tests/browser.mjs; a=$?; node tests/browser-ai.mjs && exit $a",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "idb": "^8.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "fake-indexeddb": "^6.2.8",
+    "playwright-core": "^1.65.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0",
+    "vite-plugin-pwa": "^0.20.1",
+    "wrangler": "^4.172.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "APP_PASSWORD": {
+        "description": "このアプリに入るための**パスワード**を、あなた自身で決めて入力してください。8文字以上で、ほかのサービスと同じものは使わないでください。あとから Cloudflare の画面で変えられます。"
+      }
+    }
+  }
+}
